@@ -21,9 +21,9 @@ jobs:
         run: |
           version=$(tr -d '\r\n' < version.txt)
           [[ $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          for first in *.zip.part.aa; do cat "${first%aa}"* > "${first%.part.aa}"; done
+          for first in *.part.aa; do cat "${first%aa}"* > "${first%.part.aa}"; done
           sha256sum -c sums.txt
-          gh release create "$version" ./*.zip --target main --title "Drift City $version" --notes "Pobierz **Drift-City-Windows-x64.zip**, rozpakuj cały folder i otwórz \`Drift City.exe\`. Drugi plik jest tylko dla przycisku Update w grze."
+          gh release create "$version" ./*.exe --target main --title "Drift City $version" --notes "Pobierz **Drift-City.exe** i otwórz go. To cała gra w jednym pliku, z obsługą kierownicy Moza."
       - name: Throw the pieces away
         if: always()
         run: git push origin --delete incoming
