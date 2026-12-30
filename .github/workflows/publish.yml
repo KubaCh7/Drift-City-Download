@@ -1,0 +1,29 @@
+# The game is built and tested elsewhere. Its files arrive in pieces on the branch "incoming"; here they become a release.
+name: Publish
+on:
+  push:
+    branches: [incoming]
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the pieces together and release them
+        working-directory: parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(tr -d '\r\n' < version.txt)
+          [[ $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          for first in *.zip.part.aa; do cat "${first%aa}"* > "${first%.part.aa}"; done
+          sha256sum -c sums.txt
+          gh release create "$version" ./*.zip --target main --title "Drift City $version" --notes "Pobierz **Drift-City-Windows-x64.zip**, rozpakuj cały folder i otwórz \`Drift City.exe\`. Drugi plik jest tylko dla przycisku Update w grze."
+      - name: Throw the pieces away
+        if: always()
+        run: git push origin --delete incoming
